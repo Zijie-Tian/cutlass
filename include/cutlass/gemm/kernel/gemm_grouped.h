@@ -330,10 +330,11 @@ public:
         0);
 
       // Load element pointers. Exchange pointers and strides if working on the transpose
-      ElementA *ptr_A = reinterpret_cast<ElementA *>((kTransposed ? params.ptr_B[problem_idx] : params.ptr_A[problem_idx]));
+      // (cast through void* so mixed-input groups, i.e. ElementA != ElementB, also compile)
+      ElementA *ptr_A = reinterpret_cast<ElementA *>((kTransposed ? static_cast<void *>(params.ptr_B[problem_idx]) : static_cast<void *>(params.ptr_A[problem_idx])));
       typename LayoutA::LongIndex ldm_A = (kTransposed ? params.ldb[problem_idx] : params.lda[problem_idx]);
 
-      ElementB *ptr_B = reinterpret_cast<ElementB *>((kTransposed ? params.ptr_A[problem_idx] : params.ptr_B[problem_idx]));
+      ElementB *ptr_B = reinterpret_cast<ElementB *>((kTransposed ? static_cast<void *>(params.ptr_A[problem_idx]) : static_cast<void *>(params.ptr_B[problem_idx])));
       typename LayoutB::LongIndex ldm_B = (kTransposed ? params.lda[problem_idx] : params.ldb[problem_idx]);
 
       // Compute initial location in logical coordinates
